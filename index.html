@@ -45,10 +45,10 @@
   <canvas id="snow"></canvas>
   <main>
     <section id="start">
-      <h1>🎄 Frohe Weihnachten! 🎄</h1>
-      <p>Liebe Nadine, erstmal frohe Weihnachten!</p>
-      <p>Um deiner Überraschung näher zu kommen, musst du erstmal 5 Rätsel lösen.</p>
-      <button id="go">Los geht's</button>
+      <h1>🎄 Frohe Weihnachten, Nadine! 🎄</h1>
+      <p>Der Weihnachtsmann hat mir verraten, dass du dieses Jahr ganz besonders brav warst – zumindest meistens. 😉</p>
+      <p>Damit du dein Geschenk bekommst, musst du erst 5 Rätsel knacken. Keine Sorge, du schaffst das. Und wenn nicht: Der Weihnachtsmann sieht alles!</p>
+      <button id="go">Challenge accepted! 🎅</button>
     </section>
     <section id="quiz" hidden>
       <div id="progress"></div>
@@ -61,22 +61,25 @@
       <div id="success" aria-live="polite"></div>
     </section>
     <section id="prize" hidden>
-      <h1>🎁 Dein Gutschein 🎁</h1>
+      <h1>🎁 Geschafft – dein Gutschein! 🎁</h1>
       <div class="voucher">
-        <p>Der Weihnachtsmann ist der Meinung, dass du und dein Bruder Gabriel mehr Zeit miteinander verbringen solltet. Dazu lädt dich Gabriel im Januar in Oldenburg ein. Entweder Frühstücken gehen, Kaffee und Kuchen oder zu ein paar Drinks.</p>
+        <p><strong>Gutschein für einen Geschwistertag mit Gabriel</strong></p>
+        <p>Der Weihnachtsmann findet, dass du und dein Bruder Gabriel viel zu selten Zeit miteinander verbringt. Deshalb lädt dich dein Bruder Gabriel im Januar nach Oldenburg ein – ganz nach deiner Wahl:</p>
+        <p>🥐 Frühstück &nbsp;·&nbsp; ☕🍰 Kaffee und Kuchen &nbsp;·&nbsp; 🍹 ein paar Drinks</p>
+        <p>Such dir etwas aus und melde dich bei deinem Bruder Gabriel.</p>
       </div>
-      <p>Frohe Weihnachten! 🎅</p>
+      <p>Frohe Weihnachten, Nadine! 🎅</p>
     </section>
   </main>
 
   <script>
     (function () {
       var riddles = [
-        { q: "Ich habe Städte, aber keine Häuser, Berge ohne Bäume und Wasser ohne Fische. Was bin ich?", a: ["landkarte", "karte"] },
-        { q: "Je mehr du davon nimmst, desto mehr lässt du hinter dir. Was ist es?", a: ["schritte", "schritt", "fussspuren", "spuren"] },
-        { q: "Ich bin grün, stehe im Wohnzimmer, trage Kugeln und blühe nie. Was bin ich?", a: ["tannenbaum", "weihnachtsbaum", "tanne", "christbaum"] },
+        { q: "Ich habe Zähne, aber beiße nie. Morgens bringe ich Ordnung in deine Haare. Was bin ich?", a: ["kamm", "haarkamm"] },
+        { q: "Ich falle im Winter vom Himmel, bin nie zweimal gleich und schmelze in deiner Hand. Was bin ich?", a: ["schneeflocke", "schnee", "flocke"] },
+        { q: "Ich bin grün, stehe im Wohnzimmer, trage Kugeln und Lichter, und blühen tue ich nie. Was bin ich?", a: ["tannenbaum", "weihnachtsbaum", "tanne", "christbaum"] },
         { q: "Ich habe einen Hals, aber keinen Kopf – und mit mir fängt mancher Drink an. Was bin ich?", a: ["flasche"] },
-        { q: "Was wird nasser, je mehr es trocknet?", a: ["handtuch", "tuch"] }
+        { q: "Man schenkt mich, ohne dass ich etwas koste, und ich kann trotzdem mehr wert sein als alles andere. Was bin ich?", a: ["zeit"] }
       ];
       var i = 0;
       var el = function (id) { return document.getElementById(id); };
@@ -106,12 +109,12 @@
         e.preventDefault();
         if (busy) return;
         if (riddles[i].a.indexOf(norm(el("answer").value)) === -1) {
-          el("error").textContent = "Leider nicht richtig – versuch es nochmal! 🎅";
+          el("error").textContent = "Hmm, nicht ganz – streng dich an, der Weihnachtsmann schaut zu! 🎅";
           return;
         }
         busy = true;
         el("error").textContent = "";
-        el("success").textContent = "✅ Richtig!";
+        el("success").textContent = "✅ Richtig – du bist gut!";
         setTimeout(function () {
           el("success").textContent = "";
           busy = false;
