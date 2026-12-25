@@ -30,50 +30,81 @@
     }
     h1 { font-size: clamp(2rem, 7vw, 4rem); margin: 0 0 .5rem; color: #ffd86b; }
     p { font-size: clamp(1rem, 2.5vw, 1.3rem); margin: .5rem 0; }
-    #countdown { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
-    .unit { min-width: 4.5rem; padding: .7rem .5rem; background: #b3202a; border-radius: .8rem; }
-    .unit span { display: block; font-size: 2rem; font-weight: bold; }
-    .unit small { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
-    #message { margin-top: 1.5rem; font-size: 1.5rem; color: #ffd86b; }
+    input { font: inherit; padding: .6rem .9rem; border-radius: .6rem; border: none; width: min(18rem, 70vw); text-align: center; }
+    button { font: inherit; padding: .6rem 1.4rem; margin-top: 1rem; border: none; border-radius: .6rem; background: #b3202a; color: #fff; cursor: pointer; }
+    button:hover { background: #d02a35; }
+    #progress { font-size: .9rem; opacity: .8; }
+    #error { min-height: 1.5rem; color: #ff9a9a; }
+    .voucher { border: 2px dashed #ffd86b; border-radius: 1rem; padding: 1rem 1.5rem; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <canvas id="snow"></canvas>
   <main>
-    <h1>🎄 Frohe Weihnachten! 🎄</h1>
-    <p>Wir wünschen euch besinnliche Feiertage und ein glückliches neues Jahr.</p>
-    <div id="countdown" aria-live="polite">
-      <div class="unit"><span id="d">0</span><small>Tage</small></div>
-      <div class="unit"><span id="h">0</span><small>Std</small></div>
-      <div class="unit"><span id="m">0</span><small>Min</small></div>
-      <div class="unit"><span id="s">0</span><small>Sek</small></div>
-    </div>
-    <div id="message"></div>
+    <section id="start">
+      <h1>🎄 Frohe Weihnachten! 🎄</h1>
+      <p>Liebe Nadine, erstmal frohe Weihnachten!</p>
+      <p>Um deiner Überraschung näher zu kommen, musst du erstmal 5 Rätsel lösen.</p>
+      <button id="go">Los geht's</button>
+    </section>
+    <section id="quiz" hidden>
+      <div id="progress"></div>
+      <p id="question"></p>
+      <form id="form">
+        <input id="answer" autocomplete="off" aria-label="Antwort" placeholder="Deine Antwort">
+        <div><button type="submit">Prüfen</button></div>
+      </form>
+      <div id="error" aria-live="polite"></div>
+    </section>
+    <section id="prize" hidden>
+      <h1>🎁 Dein Gutschein 🎁</h1>
+      <div class="voucher">
+        <p>Der Weihnachtsmann ist der Meinung, dass du und dein Bruder Gabriel mehr Zeit miteinander verbringen solltet. Dazu lädt dich Gabriel im Januar in Oldenburg ein. Entweder Frühstücken gehen, Kaffee und Kuchen oder zu ein paar Drinks.</p>
+      </div>
+      <p>Frohe Weihnachten! 🎅</p>
+    </section>
   </main>
 
   <script>
-    // Countdown bis Heiligabend 18:00 Uhr
     (function () {
-      var now = new Date();
-      var target = new Date(now.getFullYear(), 11, 24, 18, 0, 0);
-      var endOfXmas = new Date(now.getFullYear(), 11, 27, 0, 0, 0);
-      if (now >= endOfXmas) target = new Date(now.getFullYear() + 1, 11, 24, 18, 0, 0);
-
+      var riddles = [
+        { q: "Ich habe Städte, aber keine Häuser, Berge ohne Bäume und Wasser ohne Fische. Was bin ich?", a: ["landkarte", "karte"] },
+        { q: "Je mehr du davon nimmst, desto mehr lässt du hinter dir. Was ist es?", a: ["schritte", "schritt", "fussspuren", "spuren"] },
+        { q: "Ich bin grün, stehe im Wohnzimmer, trage Kugeln und blühe nie. Was bin ich?", a: ["tannenbaum", "weihnachtsbaum", "tanne", "christbaum"] },
+        { q: "Ich habe einen Hals, aber keinen Kopf – und mit mir fängt mancher Drink an. Was bin ich?", a: ["flasche"] },
+        { q: "Was wird nasser, je mehr es trocknet?", a: ["handtuch", "tuch"] }
+      ];
+      var i = 0;
       var el = function (id) { return document.getElementById(id); };
-      function tick() {
-        var diff = target - new Date();
-        if (diff <= 0) {
-          el("countdown").style.display = "none";
-          el("message").textContent = "🎁 Es ist Weihnachtszeit! 🎁";
+      function norm(t) {
+        return t.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+          .replace(/^(der|die|das|ein|eine)\s+/, "").replace(/[^a-z]/g, "");
+      }
+      function show() {
+        el("progress").textContent = "Rätsel " + (i + 1) + " von " + riddles.length;
+        el("question").textContent = riddles[i].q;
+        el("answer").value = "";
+        el("error").textContent = "";
+        el("answer").focus();
+      }
+      el("go").onclick = function () {
+        el("start").hidden = true;
+        el("quiz").hidden = false;
+        show();
+      };
+      el("form").onsubmit = function (e) {
+        e.preventDefault();
+        if (riddles[i].a.indexOf(norm(el("answer").value)) === -1) {
+          el("error").textContent = "Leider nicht richtig – versuch es nochmal! 🎅";
           return;
         }
-        el("d").textContent = Math.floor(diff / 864e5);
-        el("h").textContent = Math.floor(diff / 36e5) % 24;
-        el("m").textContent = Math.floor(diff / 6e4) % 60;
-        el("s").textContent = Math.floor(diff / 1e3) % 60;
-      }
-      tick();
-      setInterval(tick, 1000);
+        i++;
+        if (i === riddles.length) {
+          el("quiz").hidden = true;
+          el("prize").hidden = false;
+        } else show();
+      };
     })();
 
     // Schneefall
